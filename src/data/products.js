@@ -1,0 +1,216 @@
+/**
+ * Complete 10-product catalog for Innovara Service.
+ * Categories:
+ *  - productivity: Productivity & SaaS
+ *  - cloud: Cloud & Infrastructure
+ *  - security: Security, Backup & Identity
+ */
+export const productCategories = [
+  { id: 'all', label: 'All 10 Solutions' },
+  { id: 'productivity', label: 'Productivity & Business Apps' },
+  { id: 'cloud', label: 'Cloud & Servers' },
+  { id: 'security', label: 'Security, Backup & Identity' },
+];
+
+export const products = [
+  {
+    id: 'google-workspace',
+    number: '01',
+    name: 'Google Workspace',
+    shortTag: 'AI-First Collaboration',
+    category: 'productivity',
+    categoryLabel: 'Productivity & Business Apps',
+    accent: '#4285F4',
+    badge: 'Most Popular',
+    summary:
+      'Enterprise Gmail, Drive, Meet, Docs, and Gemini AI collaboration deployed with zero-downtime migration and policy governance.',
+    highlights: [
+      'Custom domain business email with 99.9% uptime SLA',
+      'Zero-downtime mailbox & Drive migration from legacy hosts',
+      'DLP, Vault archiving, and endpoint security policies',
+      'Gemini for Google Workspace rollout & team enablement',
+    ],
+    idealFor: 'Growing startups, distributed teams, and digital-first enterprises',
+    deploymentTime: '2 – 5 Business Days',
+  },
+  {
+    id: 'microsoft-365',
+    number: '02',
+    name: 'Microsoft 365',
+    shortTag: 'Enterprise Workplace Suite',
+    category: 'productivity',
+    categoryLabel: 'Productivity & Business Apps',
+    accent: '#0078D4',
+    badge: 'Enterprise Standard',
+    summary:
+      'Complete Office apps, Exchange Online, Microsoft Teams, SharePoint, Intune MDM, and Microsoft Defender licensing & management.',
+    highlights: [
+      'Right-sized licensing across Business Basic, Standard, Premium & E3/E5',
+      'Exchange Online hybrid or full cloud cutover migration',
+      'Microsoft Intune device compliance & Conditional Access',
+      'Teams Voice, SharePoint intranet, and Copilot readiness',
+    ],
+    idealFor: 'Mid-market & large enterprises needing desktop + cloud governance',
+    deploymentTime: '3 – 7 Business Days',
+  },
+  {
+    id: 'cloud-server',
+    number: '03',
+    name: 'Cloud Server',
+    shortTag: 'High-Availability Compute',
+    category: 'cloud',
+    categoryLabel: 'Cloud & Servers',
+    accent: '#0EA5E9',
+    badge: '99.99% Uptime SLA',
+    summary:
+      'Dedicated cloud servers, enterprise VPS, hosted private clouds, and NVMe-backed compute tailored for ERP, Tally, CRM, and web workloads.',
+    highlights: [
+      'NVMe SSD storage with automated snapshots and scalable vCPU/RAM',
+      'Dedicated Windows & Linux server provisioning with root control',
+      '24/7 proactive server monitoring, patching, and firewall hardening',
+      'Hosted Tally, SAP B1, and line-of-business application environments',
+    ],
+    idealFor: 'Businesses migrating on-prem servers or hosting critical ERPs',
+    deploymentTime: 'Same Day – 48 Hours',
+  },
+  {
+    id: 'zoho',
+    number: '04',
+    name: 'Zoho',
+    shortTag: 'Unified Business OS',
+    category: 'productivity',
+    categoryLabel: 'Productivity & Business Apps',
+    accent: '#E42527',
+    badge: 'Cost-Effective Suite',
+    summary:
+      'End-to-end Zoho Workplace, Zoho CRM, Zoho Books, Zoho People, and Zoho One implementation, workflow automation, and support.',
+    highlights: [
+      'Zoho Mail & Workplace setup with SPF/DKIM/DMARC authentication',
+      'Zoho CRM pipeline customization, lead routing, and automation',
+      'Zoho Books GST-ready accounting and Zoho People HR onboarding',
+      'Data import from spreadsheets, legacy CRMs, and mail servers',
+    ],
+    idealFor: 'SMBs and sales-driven organizations unifying email, CRM & finance',
+    deploymentTime: '3 – 10 Business Days',
+  },
+  {
+    id: 'aws',
+    number: '05',
+    name: 'AWS',
+    shortTag: 'Amazon Web Services',
+    category: 'cloud',
+    categoryLabel: 'Cloud & Servers',
+    accent: '#FF9900',
+    badge: 'Well-Architected',
+    summary:
+      'Scalable AWS architecture across EC2, RDS, S3, EKS, and CloudFront with FinOps cost optimization and 24/7 managed operations.',
+    highlights: [
+      'AWS Landing Zone, VPC network segmentation, and IAM best practices',
+      'Lift-and-shift or containerized workloads on ECS / EKS',
+      'Automated S3 lifecycle policies, CloudWatch alerts, and RDS backups',
+      'FinOps billing reviews to eliminate idle cloud spend',
+    ],
+    idealFor: 'SaaS builders, e-commerce platforms, and high-traffic workloads',
+    deploymentTime: '5 – 14 Business Days',
+  },
+  {
+    id: 'azure',
+    number: '06',
+    name: 'Microsoft Azure',
+    shortTag: 'Hybrid & Enterprise Cloud',
+    category: 'cloud',
+    categoryLabel: 'Cloud & Servers',
+    accent: '#0089D6',
+    badge: 'Hybrid Ready',
+    summary:
+      'Enterprise Azure Virtual Machines, Azure Virtual Desktop (AVD), Entra ID integration, AKS, and hybrid datacenter modernization.',
+    highlights: [
+      'Seamless Active Directory & Microsoft 365 Entra ID integration',
+      'Azure Virtual Desktop (AVD) for secure remote workforce access',
+      'Azure Site Recovery, ExpressRoute/VPN, and SQL Managed Instance',
+      'Azure Cost Management & Reserved Instance optimization',
+    ],
+    idealFor: 'Microsoft-centric organizations modernizing servers & remote VDI',
+    deploymentTime: '5 – 14 Business Days',
+  },
+  {
+    id: 'cyber-secure',
+    number: '07',
+    name: 'Cyber Secure',
+    shortTag: 'Zero-Trust Defense',
+    category: 'security',
+    categoryLabel: 'Security, Backup & Identity',
+    accent: '#10B981',
+    badge: '24/7 SOC Ready',
+    summary:
+      'Multi-layered cybersecurity covering EDR/XDR endpoint protection, email threat defense, next-gen firewalls, VAPT, and compliance posture.',
+    highlights: [
+      'Managed Endpoint Detection & Response (EDR/XDR) across laptops & servers',
+      'Advanced phishing, spoofing & ransomware email gateway protection',
+      'Vulnerability Assessment & Penetration Testing (VAPT) with remediation',
+      'ISO 27001, SOC 2 & DPDP security readiness consulting',
+    ],
+    idealFor: 'Regulated industries, fintech, healthcare & security-conscious teams',
+    deploymentTime: '2 – 7 Business Days',
+  },
+  {
+    id: 'acronis-backup',
+    number: '08',
+    name: 'Acronis Backup Services',
+    shortTag: 'Cyber Protect & DR',
+    category: 'security',
+    categoryLabel: 'Security, Backup & Identity',
+    accent: '#0047BB',
+    badge: 'Ransomware Shield',
+    summary:
+      'Acronis Cyber Protect Cloud delivering immutable image-level backups, AI anti-ransomware, and instant disaster recovery for endpoints & M365/Workspace.',
+    highlights: [
+      'Immutable off-site cloud backups preventing ransomware encryption',
+      'Full-system image backup for physical servers, VMs, and endpoints',
+      'Cloud-to-cloud backup for Microsoft 365 & Google Workspace mailboxes',
+      'Rapid granular file recovery & bare-metal disaster recovery testing',
+    ],
+    idealFor: 'Any business needing guaranteed RPO/RTO data protection',
+    deploymentTime: '1 – 3 Business Days',
+  },
+  {
+    id: 'jumpcloud',
+    number: '09',
+    name: 'JumpCloud',
+    shortTag: 'Open Directory & SSO',
+    category: 'security',
+    categoryLabel: 'Security, Backup & Identity',
+    accent: '#6366F1',
+    badge: 'Cross-Platform MDM',
+    summary:
+      'Unified cloud directory platform providing SSO, MFA, RADIUS, and cross-platform device management across Windows, macOS, and Linux.',
+    highlights: [
+      'Single Sign-On (SSO) & adaptive MFA across SaaS and cloud apps',
+      'Unified OS patch & policy management for Windows, Mac & Linux',
+      'Automated onboarding/offboarding linked to HR & Workspace/M365',
+      'Passwordless authentication and Zero-Trust conditional device checks',
+    ],
+    idealFor: 'Hybrid-OS engineering teams replacing legacy on-prem Active Directory',
+    deploymentTime: '3 – 7 Business Days',
+  },
+  {
+    id: 'gcp',
+    number: '10',
+    name: 'GCP',
+    shortTag: 'Google Cloud Platform',
+    category: 'cloud',
+    categoryLabel: 'Cloud & Servers',
+    accent: '#34A853',
+    badge: 'Data & AI Cloud',
+    summary:
+      'Google Cloud architecture spanning Compute Engine, GKE, BigQuery analytics, Cloud Run, Cloud Armor, and Vertex AI solutions.',
+    highlights: [
+      'GCP organization hierarchy, Cloud IAM, and VPC Service Controls',
+      'Scalable Compute Engine, Cloud Run & Google Kubernetes Engine (GKE)',
+      'BigQuery data warehousing and Vertex AI enterprise enablement',
+      'Consolidated INR/USD billing support & architecture optimization',
+    ],
+    idealFor: 'Data-driven enterprises, analytics teams & cloud-native apps',
+    deploymentTime: '5 – 14 Business Days',
+  },
+];
