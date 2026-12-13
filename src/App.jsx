@@ -4,7 +4,6 @@ import Hero from './components/Hero';
 import TrustMetrics from './components/TrustMetrics';
 import PillarsSection from './components/PillarsSection';
 import ProductsSection from './components/ProductsSection';
-import ProductDetailModal from './components/ProductDetailModal';
 import DeliveryLifecycle from './components/DeliveryLifecycle';
 import CorporateGovernance from './components/CorporateGovernance';
 import ContactGoogleForm from './components/ContactGoogleForm';
@@ -13,8 +12,6 @@ import WhatsAppFloat from './components/WhatsAppFloat';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const [preselectedProduct, setPreselectedProduct] = useState('Google Workspace');
 
   const scrollToSection = (sectionId) => {
@@ -26,6 +23,18 @@ export default function App() {
 
   const handleFilterCategory = (category) => {
     setActiveCategory(category);
+    scrollToSection('products');
+  };
+
+  const handleSelectProduct = (product) => {
+    setActiveCategory('all');
+    if (product?.id) {
+      const target = document.getElementById(`service-${product.id}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
     scrollToSection('products');
   };
 
@@ -44,7 +53,7 @@ export default function App() {
         <Hero
           onExploreProducts={() => scrollToSection('products')}
           onRequestQuote={() => handleRequestQuote('Google Workspace')}
-          onSelectProduct={(product) => setSelectedProduct(product)}
+          onSelectProduct={handleSelectProduct}
         />
 
         <TrustMetrics />
@@ -54,9 +63,6 @@ export default function App() {
         <ProductsSection
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onSelectProduct={(product) => setSelectedProduct(product)}
           onRequestQuote={handleRequestQuote}
         />
 
@@ -71,13 +77,7 @@ export default function App() {
 
       <Footer
         onNavigate={scrollToSection}
-        onSelectProduct={(product) => setSelectedProduct(product)}
-      />
-
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onRequestQuote={handleRequestQuote}
+        onSelectProduct={handleSelectProduct}
       />
 
       <WhatsAppFloat />

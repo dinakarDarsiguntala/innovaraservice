@@ -43,37 +43,9 @@ export default function ProductDetailModal({ product, onClose, onRequestQuote })
 
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: '12px',
             marginBottom: '20px',
           }}
         >
-          <div
-            style={{
-              background: 'var(--surface)',
-              padding: '12px 14px',
-              borderRadius: '10px',
-              border: '1px solid var(--slate-200)',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.78rem',
-                color: 'var(--slate-500)',
-                fontWeight: 600,
-              }}
-            >
-              <Clock size={14} /> Typical Deployment
-            </div>
-            <div style={{ fontWeight: 700, marginTop: '4px' }}>
-              {product.deploymentTime}
-            </div>
-          </div>
-
           <div
             style={{
               background: 'var(--surface)',

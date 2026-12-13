@@ -46,7 +46,7 @@ export default function CorporateGovernance({ onConsultClick }) {
                 marginBottom: '8px',
               }}
             >
-              <Building2 size={22} color="#2563eb" />
+              <Building2 size={22} color="#1d4ed8" />
               <h3 style={{ fontSize: '1.25rem' }}>Industries We Empower</h3>
             </div>
             <p style={{ color: 'var(--slate-600)', fontSize: '0.93rem' }}>
@@ -64,10 +64,10 @@ export default function CorporateGovernance({ onConsultClick }) {
 
             <div
               style={{
-                background: 'var(--blue-50)',
+                background: 'var(--royal-50)',
                 borderRadius: '12px',
                 padding: '18px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--royal-200)',
               }}
             >
               <h4 style={{ fontSize: '1rem', marginBottom: '6px' }}>

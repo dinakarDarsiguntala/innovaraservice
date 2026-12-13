@@ -1,9 +1,13 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, Shield } from 'lucide-react';
+import { ArrowRight, Shield } from 'lucide-react';
 import { products } from '../data/products';
 import ProductIcon from './ProductIcon';
 
-export default function Hero({ onExploreProducts, onRequestQuote, onSelectProduct }) {
+export default function Hero({
+  onExploreProducts,
+  onRequestQuote,
+  onSelectProduct,
+}) {
   return (
     <section id="top" className="hero">
       <div className="container hero-grid">
@@ -29,20 +33,8 @@ export default function Hero({ onExploreProducts, onRequestQuote, onSelectProduc
               Explore All 10 Products <ArrowRight size={17} />
             </button>
             <button className="btn btn-ghost-light" onClick={onRequestQuote}>
-              Contact via Google Form
+              Request a Quote
             </button>
-          </div>
-
-          <div className="hero-badges">
-            <span>
-              <CheckCircle2 size={16} color="#34d399" /> Zero-Downtime Migration
-            </span>
-            <span>
-              <CheckCircle2 size={16} color="#34d399" /> Multi-Cloud Certified
-            </span>
-            <span>
-              <CheckCircle2 size={16} color="#34d399" /> 24/7 Managed SLA
-            </span>
           </div>
         </div>
 

@@ -6,8 +6,6 @@
 export const trustMetrics = [
   { value: '10+', label: 'Enterprise Cloud & Security Platforms' },
   { value: '99.99%', label: 'Target Infrastructure Uptime SLA' },
-  { value: '24/7', label: 'Proactive Cloud & Security Support' },
-  { value: 'Zero', label: 'Disruption Migration Methodology' },
 ];
 
 export const threePillars = [
@@ -113,6 +111,6 @@ export const faqs = [
   },
   {
     q: 'How do I share my requirements with Innovara Service?',
-    a: 'Simply fill out our Google Form in the Contact Us section below with your product interest, team size, and requirements. Your submission goes directly to our solutions team without any third-party database.',
+    a: 'Simply fill out our Contact Inquiry Form in the Contact Us section below with your product interest, team size, and requirements. Your submission goes directly to our solutions team without any third-party database.',
   },
 ];

@@ -80,7 +80,7 @@ export default function Footer({ onNavigate, onSelectProduct }) {
               </li>
               <li>
                 <button type="button" onClick={() => onNavigate('contact')}>
-                  Contact Us (Google Form)
+                  Contact Us
                 </button>
               </li>
             </ul>
