@@ -1,7 +1,7 @@
-const GRAPH_API_VERSION = 'v21.0';
+const RESEND_API_URL = 'https://api.resend.com/emails';
 const DEFAULT_TO_NUMBER = '918169776009';
-const DEFAULT_TEMPLATE_NAME = 'new_website_lead';
-const DEFAULT_TEMPLATE_LANG = 'en';
+const SAFE_WHATSAPP_PING_TEXT =
+  'Innovara Service Alert: A new contact inquiry was submitted on innovaraservice.com. Please check your email inbox for the full details.';
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -12,18 +12,82 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
-// Meta Cloud API rejects empty params, newlines, tabs, or 5+ consecutive spaces.
-function sanitizeParam(value, fallback = 'N/A') {
-  const cleaned = String(value ?? '')
-    .replace(/[\r\n\t]+/g, ' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+function cleanText(value, fallback = 'N/A') {
+  const cleaned = String(value ?? '').trim();
+  return cleaned ? cleaned.slice(0, 1000) : fallback;
+}
 
-  if (!cleaned) {
-    return fallback;
+function formatInquiryText(fields) {
+  const lines = [
+    'New Inquiry — Innovara Service',
+    `Type: ${fields.customerType}`,
+    `Name: ${fields.fullName}`,
+  ];
+
+  if (fields.customerType === 'Company') {
+    lines.push(`Company: ${fields.company}`);
   }
 
-  return cleaned.slice(0, 1000);
+  lines.push(
+    `Email: ${fields.email}`,
+    `Phone: ${fields.phone}`,
+    `Product: ${fields.product}`,
+    `Users / Workload: ${fields.teamSize}`,
+    `Requirements: ${fields.details}`
+  );
+
+  return lines.join('\n');
+}
+
+// Sends only a generic alert without any customer PII/details.
+async function sendCallMeBotPing(env) {
+  const digits = String(env.CALLMEBOT_PHONE || DEFAULT_TO_NUMBER).replace(
+    /\D/g,
+    ''
+  );
+  const url =
+    `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(
+      `+${digits}`
+    )}` +
+    `&text=${encodeURIComponent(SAFE_WHATSAPP_PING_TEXT)}` +
+    `&apikey=${encodeURIComponent(env.CALLMEBOT_API_KEY)}`;
+
+  const response = await fetch(url, { method: 'GET' });
+  const bodyText = await response.text();
+  const lower = bodyText.toLowerCase();
+
+  if (
+    !response.ok ||
+    lower.includes('apikey is invalid') ||
+    lower.includes('not activated')
+  ) {
+    throw new Error(`CallMeBot error (${response.status}): ${bodyText}`);
+  }
+}
+
+async function sendResendEmailAlert(env, fields, summaryText) {
+  const party =
+    fields.customerType === 'Company' ? fields.company : fields.fullName;
+
+  const response = await fetch(RESEND_API_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: env.ALERT_FROM_EMAIL || 'Innovara Service <onboarding@resend.dev>',
+      to: [env.ALERT_TO_EMAIL],
+      reply_to: fields.email,
+      subject: `[Innovara Inquiry] ${fields.product} - ${party}`,
+      text: summaryText,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Resend API ${response.status}: ${errText}`);
+  }
 }
 
 async function handleContactPost(request, env) {
@@ -34,92 +98,64 @@ async function handleContactPost(request, env) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
-  const fullName = sanitizeParam(body.fullName, '');
-  const customerType = sanitizeParam(body.customerType, 'Company');
-  const company =
-    customerType === 'Company'
-      ? sanitizeParam(body.company, '')
-      : 'Individual';
-  const email = sanitizeParam(body.email, '');
-  const phone = sanitizeParam(body.phone, '');
-  const product = sanitizeParam(body.product, 'General Inquiry');
-  const teamSize = sanitizeParam(body.teamSize, 'N/A');
-  const details = sanitizeParam(body.details, 'No additional details');
+  const customerType = cleanText(body.customerType, 'Company');
+  const fields = {
+    customerType,
+    fullName: cleanText(body.fullName, ''),
+    company:
+      customerType === 'Company' ? cleanText(body.company, '') : 'Individual',
+    email: cleanText(body.email, ''),
+    phone: cleanText(body.phone, ''),
+    product: cleanText(body.product, 'General Inquiry'),
+    teamSize: cleanText(body.teamSize, 'N/A'),
+    details: cleanText(body.details, 'No additional details'),
+  };
 
-  if (!fullName || !email || !phone || (customerType === 'Company' && !company)) {
+  if (
+    !fields.fullName ||
+    !fields.email ||
+    !fields.phone ||
+    (customerType === 'Company' && !fields.company)
+  ) {
     return jsonResponse(
       { ok: false, error: 'Please complete all required fields.' },
       400
     );
   }
 
-  const token = env.WHATSAPP_TOKEN;
-  const phoneNumberId = env.WHATSAPP_PHONE_NUMBER_ID;
+  const hasEmail = Boolean(env.RESEND_API_KEY && env.ALERT_TO_EMAIL);
+  const hasCallMeBot = Boolean(env.CALLMEBOT_API_KEY);
 
-  if (!token || !phoneNumberId) {
+  if (!hasEmail) {
     return jsonResponse(
       {
         ok: false,
         error:
-          'WhatsApp Cloud API secrets are not configured in Cloudflare Workers yet.',
+          'RESEND_API_KEY and ALERT_TO_EMAIL secrets are not configured in Cloudflare Workers yet.',
       },
       503
     );
   }
 
-  const toNumber = String(env.WHATSAPP_TO_NUMBER || DEFAULT_TO_NUMBER).replace(
-    /\D/g,
-    ''
-  );
-  const templateName = env.WHATSAPP_TEMPLATE_NAME || DEFAULT_TEMPLATE_NAME;
-  const templateLang = env.WHATSAPP_TEMPLATE_LANG || DEFAULT_TEMPLATE_LANG;
+  const summaryText = formatInquiryText(fields);
 
-  const metaPayload = {
-    messaging_product: 'whatsapp',
-    to: toNumber,
-    type: 'template',
-    template: {
-      name: templateName,
-      language: { code: templateLang },
-      components: [
-        {
-          type: 'body',
-          parameters: [
-            { type: 'text', text: customerType },
-            { type: 'text', text: fullName },
-            { type: 'text', text: company },
-            { type: 'text', text: email },
-            { type: 'text', text: phone },
-            { type: 'text', text: product },
-            { type: 'text', text: teamSize },
-            { type: 'text', text: details },
-          ],
-        },
-      ],
-    },
-  };
-
-  const metaResponse = await fetch(
-    `https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(
-      phoneNumberId
-    )}/messages`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(metaPayload),
-    }
-  );
-
-  if (!metaResponse.ok) {
-    const errText = await metaResponse.text();
-    console.error('Meta WhatsApp API error:', metaResponse.status, errText);
+  try {
+    await sendResendEmailAlert(env, fields, summaryText);
+  } catch (err) {
+    console.error('Email alert delivery failed:', err);
     return jsonResponse(
-      { ok: false, error: 'Failed to deliver WhatsApp notification.' },
+      { ok: false, error: 'Failed to deliver inquiry email.' },
       502
     );
+  }
+
+  if (hasCallMeBot) {
+    try {
+      await sendCallMeBotPing(env);
+    } catch (err) {
+      // Email already succeeded; log ping error without losing the submission.
+      console.error('WhatsApp ping failed:', err);
+    }
   }
 
   return jsonResponse({ ok: true });
