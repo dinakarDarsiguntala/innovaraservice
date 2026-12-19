@@ -31,7 +31,7 @@ export default function ProductIcon({ id, accent, size = 22 }) {
     <div
       className="product-icon-box"
       style={{
-        background: 'linear-gradient(135deg, #1d4ed8, #0d9488)',
+        background: 'linear-gradient(135deg, #005eb8, #0099a8)',
       }}
     >
       <Icon size={size} />

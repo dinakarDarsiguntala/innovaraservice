@@ -1,5 +1,4 @@
 import React from 'react';
-import { Cloud } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import { products } from '../data/products';
 
@@ -9,14 +8,12 @@ export default function Footer({ onNavigate, onSelectProduct }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div
-              className="brand"
-              style={{ color: '#ffffff', marginBottom: '12px' }}
-            >
-              <div className="brand-mark">
-                <Cloud size={20} />
-              </div>
-              <span>{siteConfig.companyName}</span>
+            <div className="footer-logo-wrap">
+              <img
+                src="/images/innovara-logo.jpg"
+                alt="Innovara Service Pvt Ltd — Innovate, Collaborate, Grow"
+                className="footer-logo"
+              />
             </div>
             <p style={{ fontSize: '0.9rem', color: '#94a3b8', maxWidth: '320px' }}>
               Enterprise cloud transformation, productivity licensing,

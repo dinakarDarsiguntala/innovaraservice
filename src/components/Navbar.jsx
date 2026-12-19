@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, Menu, X, ArrowRight } from 'lucide-react';
-import { siteConfig } from '../config/siteConfig';
+import { Menu, X, ArrowRight } from 'lucide-react';
 
 export default function Navbar({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,13 +20,11 @@ export default function Navbar({ onNavigate }) {
             handleNav('top');
           }}
         >
-          <div className="brand-mark">
-            <Cloud size={22} />
-          </div>
-          <div>
-            <span>{siteConfig.companyName}</span>
-            <span className="brand-sub">Cloud &amp; Cyber Solutions</span>
-          </div>
+          <img
+            src="/images/innovara-logo.jpg"
+            alt="Innovara Service Pvt Ltd — Innovate, Collaborate, Grow"
+            className="brand-logo"
+          />
         </a>
 
         <nav className="nav-links" aria-label="Primary navigation">

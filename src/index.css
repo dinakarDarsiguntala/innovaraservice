@@ -1,31 +1,31 @@
 :root {
-  --navy-950: #061024;
-  --navy-900: #0a192f;
-  --navy-800: #112a4a;
-  --slate-900: #0f172a;
+  --navy-950: #02142e;
+  --navy-900: #002147;
+  --navy-800: #003366;
+  --slate-900: #02142e;
   --slate-700: #334155;
   --slate-600: #475569;
   --slate-500: #64748b;
   --slate-200: #e2e8f0;
   --slate-100: #f1f5f9;
-  --surface: #f3f4f6;
+  --surface: #f4f7fa;
   --white: #ffffff;
-  --royal-700: #1e40af;
-  --royal-600: #1d4ed8;
-  --royal-300: #93c5fd;
+  --royal-700: #00478f;
+  --royal-600: #005eb8;
+  --royal-300: #66b2ff;
   --royal-200: #bfdbfe;
-  --royal-50: #eff6ff;
-  --teal-600: #0d9488;
-  --teal-500: #14b8a6;
-  --teal-400: #2dd4bf;
-  --teal-200: #99f6e4;
-  --teal-50: #f0fdfa;
+  --royal-50: #eef6ff;
+  --teal-600: #0099a8;
+  --teal-500: #00b4c4;
+  --teal-400: #2dd4df;
+  --teal-200: #a5f3fc;
+  --teal-50: #ecfeff;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-sm: 0 2px 8px rgba(10, 25, 47, 0.06), 0 1px 2px rgba(10, 25, 47, 0.04);
-  --shadow-md: 0 10px 28px -8px rgba(10, 25, 47, 0.12);
-  --shadow-lg: 0 24px 48px -12px rgba(6, 16, 36, 0.2);
+  --shadow-sm: 0 2px 8px rgba(0, 33, 71, 0.06), 0 1px 2px rgba(0, 33, 71, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(0, 33, 71, 0.12);
+  --shadow-lg: 0 24px 48px -12px rgba(2, 20, 46, 0.2);
   --container: 1200px;
 }
 
@@ -84,8 +84,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
+  background: var(--white);
   border-bottom: 1px solid var(--slate-200);
 }
 
@@ -93,7 +92,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
+  height: 82px;
   gap: 24px;
 }
 
@@ -104,6 +103,13 @@ button {
   font-weight: 800;
   font-size: 1.2rem;
   color: var(--navy-900);
+}
+
+.brand-logo {
+  height: 58px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-mark {
@@ -169,7 +175,7 @@ button {
 .btn-primary {
   background: var(--royal-600);
   color: var(--white);
-  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+  box-shadow: 0 6px 16px rgba(0, 94, 184, 0.24);
 }
 
 .btn-primary:hover {
@@ -246,8 +252,8 @@ button {
 .hero {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.18), transparent 44%),
-    radial-gradient(circle at 14% 82%, rgba(29, 78, 216, 0.28), transparent 50%),
+  background: radial-gradient(circle at 86% 18%, rgba(0, 180, 196, 0.22), transparent 44%),
+    radial-gradient(circle at 14% 82%, rgba(0, 94, 184, 0.3), transparent 50%),
     linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 56%, var(--navy-800) 100%);
   color: var(--white);
   padding: 84px 0 92px;
@@ -266,8 +272,8 @@ button {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(29, 78, 216, 0.22);
-  border: 1px solid rgba(45, 212, 191, 0.34);
+  background: rgba(0, 94, 184, 0.24);
+  border: 1px solid rgba(45, 212, 223, 0.38);
   color: var(--teal-200);
   font-size: 0.82rem;
   font-weight: 600;
@@ -281,7 +287,7 @@ button {
 }
 
 .hero-highlight {
-  background: linear-gradient(90deg, #ffffff 0%, #93c5fd 52%, #2dd4bf 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #66b2ff 48%, #2dd4df 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -353,7 +359,7 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--teal-500);
-  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.24);
+  box-shadow: 0 0 0 4px rgba(0, 180, 196, 0.24);
 }
 
 .hero-stack-grid {
@@ -368,8 +374,8 @@ button {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(10, 25, 47, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(2, 20, 46, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 0.85rem;
   font-weight: 600;
   color: #e2e8f0;
@@ -378,8 +384,8 @@ button {
 }
 
 .hero-stack-item:hover {
-  border-color: var(--royal-300);
-  background: rgba(30, 64, 175, 0.35);
+  border-color: var(--teal-400);
+  background: rgba(0, 94, 184, 0.35);
   transform: translateY(-1px);
 }
 
@@ -728,7 +734,7 @@ button {
   display: grid;
   place-items: center;
   color: var(--white);
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 94, 184, 0.3);
 }
 
 .service-visual-pill {
@@ -736,8 +742,8 @@ button {
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(20, 184, 166, 0.14);
-  border: 1px solid rgba(45, 212, 191, 0.32);
+  background: rgba(0, 180, 196, 0.16);
+  border: 1px solid rgba(45, 212, 223, 0.35);
   color: var(--teal-200);
 }
 
@@ -875,8 +881,8 @@ button {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--teal-200);
-  background: rgba(20, 184, 166, 0.14);
-  border: 1px solid rgba(45, 212, 191, 0.3);
+  background: rgba(0, 180, 196, 0.16);
+  border: 1px solid rgba(45, 212, 223, 0.34);
   padding: 4px 10px;
   border-radius: 999px;
   margin-bottom: 14px;
@@ -1035,7 +1041,7 @@ button {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: rgba(20, 184, 166, 0.16);
+  background: rgba(0, 180, 196, 0.18);
   display: grid;
   place-items: center;
   color: var(--teal-400);
@@ -1134,7 +1140,7 @@ button {
 .field select:focus,
 .field textarea:focus {
   border-color: var(--royal-700);
-  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+  box-shadow: 0 0 0 3px rgba(0, 71, 143, 0.12);
 }
 
 .form-actions {
@@ -1149,7 +1155,7 @@ button {
   border-radius: 10px;
   background: var(--teal-50);
   border: 1px solid var(--teal-200);
-  color: #115e59;
+  color: var(--navy-900);
   font-size: 0.86rem;
   font-weight: 500;
 }
@@ -1198,6 +1204,22 @@ button {
   background: var(--navy-900);
   color: #cbd5e1;
   padding: 56px 0 28px;
+}
+
+.footer-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--white);
+  margin-bottom: 14px;
+}
+
+.footer-logo {
+  height: 50px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .footer-grid {
@@ -1301,5 +1323,9 @@ button {
   .metrics-grid,
   .industries-grid {
     grid-template-columns: 1fr;
+  }
+
+  .brand-logo {
+    height: 46px;
   }
 }

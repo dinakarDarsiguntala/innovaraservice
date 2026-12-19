@@ -46,7 +46,7 @@ export default function CorporateGovernance({ onConsultClick }) {
                 marginBottom: '8px',
               }}
             >
-              <Building2 size={22} color="#1d4ed8" />
+              <Building2 size={22} color="#005eb8" />
               <h3 style={{ fontSize: '1.25rem' }}>Industries We Empower</h3>
             </div>
             <p style={{ color: 'var(--slate-600)', fontSize: '0.93rem' }}>
