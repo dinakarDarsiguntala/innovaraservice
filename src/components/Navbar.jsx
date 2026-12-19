@@ -21,7 +21,7 @@ export default function Navbar({ onNavigate }) {
           }}
         >
           <img
-            src="/images/innovara-logo.jpg"
+            src="/images/innovara-logo.png"
             alt="Innovara Service Pvt Ltd — Innovate, Collaborate, Grow"
             className="brand-logo"
           />

@@ -15,6 +15,7 @@ export default function ContactGoogleForm({ preselectedProduct }) {
   const [statusMessage, setStatusMessage] = useState('');
   const [formState, setFormState] = useState({
     fullName: '',
+    customerType: 'Company',
     company: '',
     email: '',
     phone: '',
@@ -35,6 +36,7 @@ export default function ContactGoogleForm({ preselectedProduct }) {
     setFormState((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === 'customerType' && value !== 'Company' ? { company: '' } : {}),
       ...(name === 'product' && value !== 'Other' ? { otherProduct: '' } : {}),
     }));
   };
@@ -48,8 +50,11 @@ export default function ContactGoogleForm({ preselectedProduct }) {
     [
       `*New Inquiry — ${siteConfig.companyName}*`,
       `Name: ${formState.fullName}`,
-      `Company: ${formState.company}`,
-      `Work Email: ${formState.email}`,
+      `Type: ${formState.customerType}`,
+      ...(formState.customerType === 'Company'
+        ? [`Company: ${formState.company}`]
+        : []),
+      `Email: ${formState.email}`,
       `Phone: ${formState.phone}`,
       `Product: ${getSelectedProductLabel()}`,
       `Users / Workload: ${formState.teamSize}`,
@@ -65,6 +70,10 @@ export default function ContactGoogleForm({ preselectedProduct }) {
     const targetEmail = encodeURIComponent(emailIntegration.receiverEmail);
     const endpoint = `https://formsubmit.co/ajax/${targetEmail}`;
     const selectedProduct = getSelectedProductLabel();
+    const subjectParty =
+      formState.customerType === 'Company' && formState.company
+        ? formState.company
+        : formState.fullName;
 
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -73,11 +82,13 @@ export default function ContactGoogleForm({ preselectedProduct }) {
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        _subject: `${emailIntegration.subjectPrefix} ${selectedProduct} - ${formState.company}`,
+        _subject: `${emailIntegration.subjectPrefix} ${selectedProduct} - ${subjectParty}`,
         _template: 'table',
         _captcha: 'false',
         name: formState.fullName,
-        company: formState.company,
+        customerType: formState.customerType,
+        company:
+          formState.customerType === 'Company' ? formState.company : 'Individual',
         email: formState.email,
         phone: formState.phone,
         product: selectedProduct,
@@ -93,11 +104,40 @@ export default function ContactGoogleForm({ preselectedProduct }) {
     return { configured: true };
   };
 
-  // Event 2: WhatsApp Integration (background API/webhook — NO redirect to WhatsApp page)
+  // Event 2: WhatsApp Integration (Cloudflare Worker /api/contact -> Meta Cloud API, or fallback webhook)
   const triggerWhatsAppEvent = async () => {
     const cleanNumber = whatsappIntegration.number.replace(/\D/g, '');
     const messageText = buildSummaryText();
+    const selectedProduct = getSelectedProductLabel();
     const tasks = [];
+
+    if (whatsappIntegration.apiEndpoint) {
+      tasks.push(
+        fetch(whatsappIntegration.apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: formState.fullName,
+            customerType: formState.customerType,
+            company:
+              formState.customerType === 'Company'
+                ? formState.company
+                : 'Individual',
+            email: formState.email,
+            phone: formState.phone,
+            product: selectedProduct,
+            teamSize: formState.teamSize,
+            details: formState.details || 'N/A',
+            message: messageText,
+          }),
+        }).then(async (response) => {
+          if (!response.ok) {
+            throw new Error('WhatsApp backend request failed');
+          }
+          return response.json();
+        })
+      );
+    }
 
     if (whatsappIntegration.callmebotApiKey && cleanNumber) {
       const callmebotUrl =
@@ -123,6 +163,10 @@ export default function ContactGoogleForm({ preselectedProduct }) {
             message: messageText,
             ...formState,
           }),
+        }).then((response) => {
+          if (!response.ok) {
+            throw new Error('Webhook request failed');
+          }
         })
       );
     }
@@ -146,17 +190,29 @@ export default function ContactGoogleForm({ preselectedProduct }) {
       triggerWhatsAppEvent(),
     ]);
 
+    const emailAttempted = Boolean(emailIntegration.enabled);
+    const waAttempted = Boolean(
+      whatsappIntegration.apiEndpoint ||
+        (whatsappIntegration.callmebotApiKey &&
+          whatsappIntegration.number.replace(/\D/g, '')) ||
+        whatsappIntegration.webhookUrl
+    );
+
     const emailOk =
       emailResult.status === 'fulfilled' && emailResult.value?.configured;
-    const waConfigured =
+    const waOk =
       waResult.status === 'fulfilled' && waResult.value?.configured;
 
-    if (emailOk || waConfigured) {
+    const anyAttemptFailed =
+      (emailAttempted && !emailOk) || (waAttempted && !waOk);
+
+    if (!anyAttemptFailed || emailOk || waOk) {
       setStatusMessage(
         'Thank you! We have received your submitted details. Our customer service team will contact you shortly.'
       );
       setFormState({
         fullName: '',
+        customerType: 'Company',
         company: '',
         email: '',
         phone: '',
@@ -269,6 +325,21 @@ export default function ContactGoogleForm({ preselectedProduct }) {
                   />
                 </div>
                 <div className="field">
+                  <label htmlFor="customerType">Account Type *</label>
+                  <select
+                    id="customerType"
+                    name="customerType"
+                    value={formState.customerType}
+                    onChange={handleChange}
+                  >
+                    <option value="Company">Company</option>
+                    <option value="Individual">Individual</option>
+                  </select>
+                </div>
+              </div>
+
+              {formState.customerType === 'Company' && (
+                <div className="field">
                   <label htmlFor="company">Company Name *</label>
                   <input
                     id="company"
@@ -280,11 +351,11 @@ export default function ContactGoogleForm({ preselectedProduct }) {
                     placeholder="e.g. Acme Technologies Pvt Ltd"
                   />
                 </div>
-              </div>
+              )}
 
               <div className="form-row">
                 <div className="field">
-                  <label htmlFor="email">Work Email *</label>
+                  <label htmlFor="email">Email *</label>
                   <input
                     id="email"
                     name="email"
@@ -292,7 +363,7 @@ export default function ContactGoogleForm({ preselectedProduct }) {
                     required
                     value={formState.email}
                     onChange={handleChange}
-                    placeholder="name@company.com"
+                    placeholder="name@example.com"
                   />
                 </div>
                 <div className="field">

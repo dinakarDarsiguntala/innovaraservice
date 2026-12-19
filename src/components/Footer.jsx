@@ -10,7 +10,7 @@ export default function Footer({ onNavigate, onSelectProduct }) {
           <div>
             <div className="footer-logo-wrap">
               <img
-                src="/images/innovara-logo.jpg"
+                src="/images/innovara-logo-dark.png"
                 alt="Innovara Service Pvt Ltd — Innovate, Collaborate, Grow"
                 className="footer-logo"
               />

@@ -36,6 +36,7 @@ export const siteConfig = {
   // =========================================================================
   whatsappIntegration: {
     number: '+918169776009',
+    apiEndpoint: '/api/contact',
     callmebotApiKey: '',
     webhookUrl: '',
     defaultGreeting:
