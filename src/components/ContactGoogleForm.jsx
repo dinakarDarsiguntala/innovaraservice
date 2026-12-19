@@ -58,6 +58,10 @@ export default function ContactGoogleForm({ preselectedProduct }) {
 
   // Event 1: Email Integration (direct delivery via FormSubmit, no database)
   const triggerEmailEvent = async () => {
+    if (!emailIntegration.enabled) {
+      return { configured: false };
+    }
+
     const targetEmail = encodeURIComponent(emailIntegration.receiverEmail);
     const endpoint = `https://formsubmit.co/ajax/${targetEmail}`;
     const selectedProduct = getSelectedProductLabel();
@@ -85,6 +89,8 @@ export default function ContactGoogleForm({ preselectedProduct }) {
     if (!response.ok) {
       throw new Error('Email service request failed');
     }
+
+    return { configured: true };
   };
 
   // Event 2: WhatsApp Integration (background API/webhook — NO redirect to WhatsApp page)
@@ -140,13 +146,14 @@ export default function ContactGoogleForm({ preselectedProduct }) {
       triggerWhatsAppEvent(),
     ]);
 
-    const emailOk = emailResult.status === 'fulfilled';
+    const emailOk =
+      emailResult.status === 'fulfilled' && emailResult.value?.configured;
     const waConfigured =
       waResult.status === 'fulfilled' && waResult.value?.configured;
 
     if (emailOk || waConfigured) {
       setStatusMessage(
-        'Thank you! Your inquiry has been submitted successfully. Our team will connect with you shortly.'
+        'Thank you! We have received your submitted details. Our customer service team will contact you shortly.'
       );
       setFormState({
         fullName: '',
@@ -178,8 +185,9 @@ export default function ContactGoogleForm({ preselectedProduct }) {
             Share Your Details with Innovara Service
           </h2>
           <p className="section-subtitle">
-            Informational website with zero database—submit your details once
-            and it triggers both direct Email and WhatsApp delivery.
+            {emailIntegration.enabled
+              ? 'Submit your details once and it triggers both direct Email and WhatsApp delivery.'
+              : 'Submit your details below and our customer service team will connect with you shortly via WhatsApp or phone.'}
           </p>
         </div>
 
@@ -190,21 +198,24 @@ export default function ContactGoogleForm({ preselectedProduct }) {
                 Direct Enterprise Desk
               </h3>
               <p>
-                Every inquiry routes to your configured Email ID and WhatsApp
-                number without maintaining any database.
+                {emailIntegration.enabled
+                  ? 'Every inquiry routes to your configured Email ID and WhatsApp number without maintaining any database.'
+                  : 'Every inquiry routes directly to our WhatsApp and support desk so we can respond quickly.'}
               </p>
             </div>
 
             <div className="contact-detail-list">
-              <div className="contact-detail">
-                <div className="contact-detail-icon">
-                  <Mail size={18} />
+              {emailIntegration.enabled && (
+                <div className="contact-detail">
+                  <div className="contact-detail-icon">
+                    <Mail size={18} />
+                  </div>
+                  <div>
+                    <strong>Email Integration</strong>
+                    <span>{emailIntegration.receiverEmail}</span>
+                  </div>
                 </div>
-                <div>
-                  <strong>Email Integration</strong>
-                  <span>{emailIntegration.receiverEmail}</span>
-                </div>
-              </div>
+              )}
 
               <div className="contact-detail">
                 <div className="contact-detail-icon">

@@ -16,6 +16,7 @@ export const siteConfig = {
   // to your inbox; after that, all form details arrive directly in your Email.
   // =========================================================================
   emailIntegration: {
+    enabled: false,
     receiverEmail: 'solutions@innovaraservice.com',
     displayEmail: 'contact@innovaraservice.com',
     subjectPrefix: '[Innovara Service Inquiry]',
@@ -34,7 +35,7 @@ export const siteConfig = {
   //   proxy endpoint into `webhookUrl` below.
   // =========================================================================
   whatsappIntegration: {
-    number: '917977597406',
+    number: '+918169776009',
     callmebotApiKey: '',
     webhookUrl: '',
     defaultGreeting:
@@ -42,8 +43,8 @@ export const siteConfig = {
   },
 
   // Display phone & office details
-  phone: '+91 98765 43210',
-  address: 'Innovara Tech Park, Business Bay District, Bengaluru & Mumbai, India',
+  phone: '+918169776009',
+  address: 'We operate as a remote-first company and currently do not have a physical office location.For business enquiries, partnerships, or support, please contact us through the details below',
   businessHours: 'Mon – Sat | 9:00 AM – 7:00 PM IST (24/7 Cloud NOC Support)',
 
   // =========================================================================
