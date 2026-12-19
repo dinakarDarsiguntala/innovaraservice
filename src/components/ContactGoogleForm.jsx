@@ -13,6 +13,7 @@ export default function ContactGoogleForm({ preselectedProduct }) {
   const { emailIntegration, whatsappIntegration } = siteConfig;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState('');
   const [formState, setFormState] = useState({
     fullName: '',
     customerType: 'Company',
@@ -61,172 +62,34 @@ export default function ContactGoogleForm({ preselectedProduct }) {
       `Requirements: ${formState.details || 'N/A'}`,
     ].join('\n');
 
-  // Event 1: Email Integration (direct delivery via FormSubmit, no database)
-  const triggerEmailEvent = async () => {
-    if (!emailIntegration.enabled) {
-      return { configured: false };
-    }
-
-    const targetEmail = encodeURIComponent(emailIntegration.receiverEmail);
-    const endpoint = `https://formsubmit.co/ajax/${targetEmail}`;
-    const selectedProduct = getSelectedProductLabel();
-    const subjectParty =
-      formState.customerType === 'Company' && formState.company
-        ? formState.company
-        : formState.fullName;
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        _subject: `${emailIntegration.subjectPrefix} ${selectedProduct} - ${subjectParty}`,
-        _template: 'table',
-        _captcha: 'false',
-        name: formState.fullName,
-        customerType: formState.customerType,
-        company:
-          formState.customerType === 'Company' ? formState.company : 'Individual',
-        email: formState.email,
-        phone: formState.phone,
-        product: selectedProduct,
-        teamSize: formState.teamSize,
-        details: formState.details || 'N/A',
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error('Email service request failed');
-    }
-
-    return { configured: true };
-  };
-
-  // Event 2: WhatsApp Integration (Cloudflare Worker /api/contact -> Meta Cloud API, or fallback webhook)
-  const triggerWhatsAppEvent = async () => {
-    const cleanNumber = whatsappIntegration.number.replace(/\D/g, '');
-    const messageText = buildSummaryText();
-    const selectedProduct = getSelectedProductLabel();
-    const tasks = [];
-
-    if (whatsappIntegration.apiEndpoint) {
-      tasks.push(
-        fetch(whatsappIntegration.apiEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fullName: formState.fullName,
-            customerType: formState.customerType,
-            company:
-              formState.customerType === 'Company'
-                ? formState.company
-                : 'Individual',
-            email: formState.email,
-            phone: formState.phone,
-            product: selectedProduct,
-            teamSize: formState.teamSize,
-            details: formState.details || 'N/A',
-            message: messageText,
-          }),
-        }).then(async (response) => {
-          if (!response.ok) {
-            throw new Error('WhatsApp backend request failed');
-          }
-          return response.json();
-        })
-      );
-    }
-
-    if (whatsappIntegration.callmebotApiKey && cleanNumber) {
-      const callmebotUrl =
-        `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(`+${cleanNumber}`)}` +
-        `&text=${encodeURIComponent(messageText)}` +
-        `&apikey=${encodeURIComponent(whatsappIntegration.callmebotApiKey)}`;
-
-      tasks.push(
-        fetch(callmebotUrl, {
-          method: 'GET',
-          mode: 'no-cors',
-        })
-      );
-    }
-
-    if (whatsappIntegration.webhookUrl) {
-      tasks.push(
-        fetch(whatsappIntegration.webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            phone: cleanNumber,
-            message: messageText,
-            ...formState,
-          }),
-        }).then((response) => {
-          if (!response.ok) {
-            throw new Error('Webhook request failed');
-          }
-        })
-      );
-    }
-
-    if (tasks.length === 0) {
-      return { configured: false };
-    }
-
-    await Promise.all(tasks);
-    return { configured: true };
-  };
-
-  // Single Submit handler triggering BOTH Email and WhatsApp events in the background
-  const handleSubmit = async (e) => {
+  // Submit handler: opens official WhatsApp (wa.me) pre-filled with inquiry details
+  const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setStatusMessage('');
 
-    const [emailResult, waResult] = await Promise.allSettled([
-      triggerEmailEvent(),
-      triggerWhatsAppEvent(),
-    ]);
+    const cleanNumber = whatsappIntegration.number.replace(/\D/g, '');
+    const waUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(
+      buildSummaryText()
+    )}`;
 
-    const emailAttempted = Boolean(emailIntegration.enabled);
-    const waAttempted = Boolean(
-      whatsappIntegration.apiEndpoint ||
-        (whatsappIntegration.callmebotApiKey &&
-          whatsappIntegration.number.replace(/\D/g, '')) ||
-        whatsappIntegration.webhookUrl
+    // Open synchronously in user gesture so browsers do not block the tab.
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    setWhatsappFallbackUrl(waUrl);
+    setStatusMessage(
+      'Thank you! WhatsApp has opened with your submitted details — please tap Send in WhatsApp so our customer service team receives your inquiry.'
     );
-
-    const emailOk =
-      emailResult.status === 'fulfilled' && emailResult.value?.configured;
-    const waOk =
-      waResult.status === 'fulfilled' && waResult.value?.configured;
-
-    const anyAttemptFailed =
-      (emailAttempted && !emailOk) || (waAttempted && !waOk);
-
-    if (!anyAttemptFailed || emailOk || waOk) {
-      setStatusMessage(
-        'Thank you! We have received your submitted details. Our customer service team will contact you shortly.'
-      );
-      setFormState({
-        fullName: '',
-        customerType: 'Company',
-        company: '',
-        email: '',
-        phone: '',
-        product: preselectedProduct || 'Google Workspace',
-        otherProduct: '',
-        teamSize: '10 - 50 Users',
-        details: '',
-      });
-    } else {
-      setStatusMessage(
-        'Unable to submit right now. Please check your internet connection or try again shortly.'
-      );
-    }
-
+    setFormState({
+      fullName: '',
+      customerType: 'Company',
+      company: '',
+      email: '',
+      phone: '',
+      product: preselectedProduct || 'Google Workspace',
+      otherProduct: '',
+      teamSize: '10 - 50 Users',
+      details: '',
+    });
     setIsSubmitting(false);
   };
 
@@ -460,7 +323,22 @@ export default function ContactGoogleForm({ preselectedProduct }) {
 
               {statusMessage && (
                 <div className="status-toast" role="status">
-                  {statusMessage}
+                  <span>{statusMessage}</span>
+                  {whatsappFallbackUrl && (
+                    <div style={{ marginTop: '8px' }}>
+                      <a
+                        href={whatsappFallbackUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontWeight: 600,
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        Open WhatsApp again
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
             </form>

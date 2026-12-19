@@ -2,7 +2,7 @@
  * Central configuration for Innovara Service (No database required).
  *
  * 1) EMAIL INTEGRATION    -> Update `emailIntegration.receiverEmail`
- * 2) WHATSAPP INTEGRATION -> Update `whatsappIntegration.number` + (`callmebotApiKey` or `webhookUrl`)
+ * 2) WHATSAPP INTEGRATION -> Update `whatsappIntegration.number` + Cloudflare Secrets
  * 3) GOOGLE FORM EMBED    -> Update `googleForm.embedUrl` (optional)
  */
 export const siteConfig = {
@@ -23,22 +23,12 @@ export const siteConfig = {
   },
 
   // =========================================================================
-  // 2. WHATSAPP INTEGRATION (Background delivery — NO WhatsApp page redirect)
-  // Replace `number` with your WhatsApp number (country code + digits only,
-  // no '+' or spaces — e.g. '919876543210').
-  //
-  // To receive messages silently in WhatsApp without redirecting the visitor:
-  // Option A (Free & Quick): Get a CallMeBot API key by sending
-  //   "I allow callmebot to send me messages" to +34 644 71 98 39 on WhatsApp,
-  //   then paste your key into `callmebotApiKey` below.
-  // Option B (Official/Business): Paste a Zapier / Make / WhatsApp Cloud API
-  //   proxy endpoint into `webhookUrl` below.
+  // 2. WHATSAPP INTEGRATION (100% Free & Official wa.me)
+  // `number` powers both the floating "WhatsApp Us" button and the
+  // Contact Inquiry Form Submit action (`https://wa.me/...`).
   // =========================================================================
   whatsappIntegration: {
     number: '+918169776009',
-    apiEndpoint: '/api/contact',
-    callmebotApiKey: '',
-    webhookUrl: '',
     defaultGreeting:
       'Hello Innovara Service, I would like to know more about your cloud & IT solutions.',
   },
